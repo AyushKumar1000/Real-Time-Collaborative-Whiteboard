@@ -1,0 +1,294 @@
+/* ============================================================
+   frontend/css/sidebar.css
+   Real-Time Collaboration Whiteboard — Sidebar & Users Panel
+   ============================================================ */
+
+/* ── Sidebar Container ───────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 52px;
+  right: 0;
+  width: 280px;
+  height: calc(100vh - 52px);
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-left: 1px solid var(--border-subtle);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(0);
+  transition: transform var(--transition-base);
+  overflow: hidden;
+}
+
+.sidebar.collapsed {
+  transform: translateX(100%);
+}
+
+/* ── Sidebar Toggle Button ───────────────────────────────── */
+.sidebar-toggle {
+  position: fixed;
+  top: 62px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 95;
+  transition: all var(--transition-fast);
+}
+
+.sidebar-toggle:hover {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-secondary);
+}
+
+.sidebar.collapsed ~ .sidebar-toggle {
+  right: 12px;
+}
+
+/* ── Sidebar Sections ────────────────────────────────────── */
+.sidebar-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-section:last-child {
+  border-bottom: none;
+}
+
+.sidebar-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sidebar-section-title h3 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.sidebar-section-title .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--accent-primary);
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── User List ───────────────────────────────────────────── */
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.user-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.user-item .user-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.user-item .user-name {
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-item .user-tag {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.user-item.is-you .user-name::after {
+  content: ' (you)';
+  color: var(--accent-secondary);
+  font-weight: 600;
+}
+
+/* ── Room Info Section ───────────────────────────────────── */
+.room-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.room-info-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.room-info-item .info-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.room-info-item .info-value {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ── Share Room Section ──────────────────────────────────── */
+.share-section {
+  padding: 16px;
+}
+
+.share-link-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.share-link-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 0.82rem;
+}
+
+.share-link-box .copy-btn {
+  padding: 4px 10px;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.share-link-box .copy-btn:hover {
+  background: var(--accent-secondary);
+}
+
+/* ── Sidebar Actions ─────────────────────────────────────── */
+.sidebar-actions {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ── Remote Cursors ──────────────────────────────────────── */
+.remote-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 50;
+  transition: left 0.05s linear, top 0.05s linear;
+}
+
+.remote-cursor .cursor-arrow {
+  width: 16px;
+  height: 20px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+}
+
+.remote-cursor .cursor-label {
+  position: absolute;
+  top: 20px;
+  left: 12px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Connection Status ───────────────────────────────────── */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.connection-status .status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.connection-status.connected .status-dot {
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+}
+
+.connection-status.disconnected .status-dot {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+
+.connection-status.reconnecting .status-dot {
+  background: var(--warning);
+  box-shadow: 0 0 8px var(--warning);
+  animation: pulse-glow 1s ease-in-out infinite;
+}

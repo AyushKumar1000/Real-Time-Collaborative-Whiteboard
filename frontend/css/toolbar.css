@@ -1,0 +1,440 @@
+/* ============================================================
+   frontend/css/toolbar.css
+   Real-Time Collaboration Whiteboard — Drawing Toolbar Styles
+   ============================================================ */
+
+/* ── Toolbar Container ───────────────────────────────────── */
+.toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  z-index: 100;
+  transition: all var(--transition-base);
+}
+
+.toolbar:hover {
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(124, 58, 237, 0.25);
+}
+
+/* ── Tool Buttons ────────────────────────────────────────── */
+.tool-btn {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.tool-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.tool-btn.active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-secondary);
+  box-shadow: var(--accent-glow);
+}
+
+.tool-btn.active:hover {
+  background: var(--accent-secondary);
+}
+
+/* Tool tooltip */
+.tool-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 4px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-fast);
+  pointer-events: none;
+  z-index: 200;
+}
+
+.tool-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ── Toolbar Divider ─────────────────────────────────────── */
+.toolbar-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+/* ── Color Picker Section ────────────────────────────────── */
+.color-picker-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.color-swatch:hover {
+  border-color: var(--accent-primary);
+  transform: scale(1.1);
+}
+
+.color-swatch input[type="color"] {
+  position: absolute;
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.color-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* ── Stroke Width Slider ─────────────────────────────────── */
+.stroke-slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.stroke-slider-wrapper label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stroke-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  outline: none;
+  cursor: pointer;
+}
+
+.stroke-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  border: 2px solid var(--accent-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.stroke-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: var(--accent-glow);
+}
+
+.stroke-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  border: 2px solid var(--accent-secondary);
+  cursor: pointer;
+}
+
+.stroke-value {
+  font-size: 0.75rem;
+  color: var(--accent-secondary);
+  font-weight: 700;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* ── Fill Toggle ─────────────────────────────────────────── */
+.fill-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.fill-toggle input[type="checkbox"] {
+  display: none;
+}
+
+.fill-toggle .toggle-track {
+  width: 32px;
+  height: 18px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  position: relative;
+  transition: background var(--transition-fast);
+}
+
+.fill-toggle input:checked + .toggle-track {
+  background: var(--accent-primary);
+}
+
+.fill-toggle .toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+}
+
+.fill-toggle input:checked + .toggle-track::after {
+  transform: translateX(14px);
+}
+
+.fill-toggle-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ── Top Bar (room info, actions) ────────────────────────── */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 100;
+}
+
+.top-bar .room-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.top-bar .room-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid var(--border-color);
+}
+
+.top-bar .room-code-badge:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.top-bar .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Undo/Redo Buttons ───────────────────────────────────── */
+.undo-redo {
+  display: flex;
+  gap: 2px;
+}
+
+.undo-redo .tool-btn {
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+
+/* ── Style Panel ─────────────────────────────────────────── */
+.style-panel {
+  position: fixed;
+  left: 24px;
+  top: 120px;
+  width: 240px;
+  padding: 20px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: all var(--transition-base);
+}
+
+.style-panel:hover {
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(124, 58, 237, 0.18);
+}
+
+.style-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.style-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.color-palette {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.color-swatch.active {
+  border-color: var(--accent-primary);
+  transform: scale(1.15);
+  box-shadow: var(--accent-glow);
+}
+
+.color-swatch.custom-color {
+  padding: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 2px solid var(--border-subtle);
+}
+
+.color-swatch.custom-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-swatch.custom-color::-webkit-color-swatch {
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+.style-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  outline: none;
+  cursor: pointer;
+  margin: 6px 0;
+  transition: background var(--transition-fast);
+}
+
+.style-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.style-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+  background: var(--accent-secondary);
+  box-shadow: var(--accent-glow);
+}
+
+.style-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.fill-color-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  animation: stylePanelFadeIn 0.2s ease;
+}
+
+.toggle-label, .fill-toggle-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@keyframes stylePanelFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

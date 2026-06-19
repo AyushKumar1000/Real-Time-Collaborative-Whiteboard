@@ -1,0 +1,57 @@
+# ─────────────────────────────────────────────────────────────
+# docker-compose.yml — Real-Time Collaboration Whiteboard
+# Orchestrates the app + MongoDB for local development
+# ─────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+  # ── MongoDB ──────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: whiteboard-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: whiteboard_db
+    networks:
+      - whiteboard-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Whiteboard App ───────────────────────────────────────
+  whiteboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: whiteboard-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URL: mongodb://mongodb:27017
+      MONGODB_DB_NAME: whiteboard_db
+      SECRET_KEY: your-secret-key-change-in-production
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "1440"
+      CORS_ORIGINS: "*"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - whiteboard-net
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  whiteboard-net:
+    driver: bridge

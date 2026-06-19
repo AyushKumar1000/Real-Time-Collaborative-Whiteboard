@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Real-Time Collaboration Whiteboard — Draw and collaborate with your team in real-time.">
+  <title>Whiteboard — Drawing</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <link rel="stylesheet" href="/static/css/toolbar.css">
+  <link rel="stylesheet" href="/static/css/sidebar.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+  <style>
+    /* ── Whiteboard Layout ────────────────────────────────── */
+    .whiteboard-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: var(--canvas-bg);
+    }
+
+    #whiteboard-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* ── Top Bar ──────────────────────────────────────────── */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 50;
+    }
+
+    .top-bar .left-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-bar .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .top-bar .back-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .top-bar .room-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .top-bar .right-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: var(--accent-gradient);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: var(--font-family);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .top-bar .share-btn:hover {
+      box-shadow: var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .top-bar .export-btn {
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .top-bar .export-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .top-bar .theme-toggle {
+      padding: 6px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .top-bar .theme-toggle:hover {
+      background: var(--bg-tertiary);
+    }
+
+    /* ── Canvas Text Input ────────────────────────────────── */
+    .canvas-text-input {
+      min-width: 100px;
+    }
+
+    /* ── Export Dropdown ───────────────────────────────────── */
+    .export-dropdown {
+      position: relative;
+    }
+
+    .export-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 6px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      min-width: 160px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: all var(--transition-fast);
+    }
+
+    .export-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .export-menu button {
+      display: block;
+      width: 100%;
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    .export-menu button:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .export-menu button:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .export-menu button:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    /* ── Share Modal ──────────────────────────────────────── */
+    .share-code-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .share-code-display .code {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--accent-secondary);
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.15em;
+      font-family: 'Courier New', monospace;
+    }
+
+    .share-code-display .copy-btn {
+      padding: 12px 16px;
+      background: var(--accent-primary);
+      border: none;
+      border-radius: var(--radius-md);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all var(--transition-fast);
+    }
+
+    .share-code-display .copy-btn:hover {
+      background: var(--accent-secondary);
+    }
+
+    /* ── Zoom Indicator ───────────────────────────────────── */
+    .zoom-indicator {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      padding: 6px 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      z-index: 40;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="whiteboard-container">
+
+    <!-- ═══════════════════════════════════════════════════════
+         TOP BAR
+         ═══════════════════════════════════════════════════════ -->
+    <div class="top-bar">
+      <div class="left-section">
+        <button class="back-btn" id="back-btn" title="Back to Dashboard">← Back</button>
+        <span class="room-title" id="room-title">Loading…</span>
+        <span id="connection-status" class="connection-status connected" title="Connected"></span>
+      </div>
+      <div class="right-section">
+        <button class="share-btn" id="share-btn" title="Share Room">🔗 Share</button>
+        <div class="export-dropdown">
+          <button class="export-btn" id="export-btn">📥 Export</button>
+          <div class="export-menu" id="export-menu">
+            <button id="export-png-btn">📷 Export as PNG</button>
+            <button id="export-json-btn">📄 Export as JSON</button>
+          </div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" title="Toggle Theme">🌙</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         DRAWING TOOLBAR (Bottom Floating)
+         ═══════════════════════════════════════════════════════ -->
+    <div id="drawing-toolbar" class="toolbar">
+      <!-- Populated by toolbar.js -->
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         STYLE PANEL (Left Floating)
+         ═══════════════════════════════════════════════════════ -->
+    <div id="style-panel" class="style-panel">
+      <!-- Populated by toolbar.js -->
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         CANVAS
+         ═══════════════════════════════════════════════════════ -->
+    <div class="canvas-wrapper" id="canvas-wrapper">
+      <canvas id="whiteboard-canvas"></canvas>
+      <div class="zoom-indicator" id="zoom-indicator">100%</div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         SIDEBAR (Right)
+         ═══════════════════════════════════════════════════════ -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3>Users Online</h3>
+        <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle Sidebar">◀</button>
+      </div>
+      <ul id="users-list" class="users-list">
+        <!-- Dynamically populated -->
+      </ul>
+      <div class="sidebar-section">
+        <h4>Room Info</h4>
+        <div class="room-info-panel">
+          <div class="info-row">
+            <span class="info-label">Code:</span>
+            <span class="info-value" id="sidebar-room-code">—</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Created:</span>
+            <span class="info-value" id="sidebar-room-date">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SHARE MODAL
+       ═══════════════════════════════════════════════════════ -->
+  <div id="share-modal" class="modal-overlay">
+    <div class="modal glass-panel">
+      <h2>Share This Whiteboard</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 16px;">
+        Share this code with others so they can join your whiteboard:
+      </p>
+      <div class="share-code-display">
+        <div class="code" id="share-code-value">—</div>
+        <button class="copy-btn" id="copy-code-btn" title="Copy Code">📋</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="close-share-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS (load order matters)
+       ═══════════════════════════════════════════════════════ -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/crdt_client.js"></script>
+  <script src="/static/js/cursor_tracker.js"></script>
+  <script src="/static/js/undo_redo.js"></script>
+  <script src="/static/js/toolbar.js"></script>
+  <script src="/static/js/canvas.js"></script>
+  <script src="/static/js/websocket_client.js"></script>
+
+  <script>
+    // ── Whiteboard Page Controller ────────────────────────
+    (() => {
+      let roomId = null;
+      let roomData = null;
+
+      async function init() {
+        // Check authentication
+        if (!Auth.isAuthenticated()) {
+          window.location.href = '/static/index.html';
+          return;
+        }
+
+        // Get room ID from URL
+        const params = new URLSearchParams(window.location.search);
+        roomId = params.get('room');
+        if (!roomId) {
+          window.location.href = '/static/index.html';
+          return;
+        }
+
+        // Initialize CRDT client
+        const user = Auth.getUser();
+        if (user) {
+          CRDTClient.init(user.id || user._id || 'local');
+        }
+
+        // Initialize canvas
+        const canvasEl = document.getElementById('whiteboard-canvas');
+        Canvas.init(canvasEl);
+
+        // Initialize toolbar
+        Toolbar.init();
+
+        // Initialize undo/redo key bindings
+        UndoRedo.initKeyBindings();
+
+        // Load room info
+        try {
+          roomData = await API.getRoom(roomId);
+          document.getElementById('room-title').textContent = roomData.name || 'Untitled';
+          document.getElementById('sidebar-room-code').textContent = roomData.room_code || '—';
+          document.getElementById('sidebar-room-date').textContent = formatDate(roomData.created_at);
+          document.title = `${roomData.name || 'Whiteboard'} — Drawing`;
+        } catch (err) {
+          console.error('Failed to load room:', err);
+          document.getElementById('room-title').textContent = 'Whiteboard';
+        }
+
+        // Connect WebSocket
+        WS.connect(roomId);
+
+        // Add self to user list
+        if (user) {
+          addSelfToUserList(user);
+        }
+
+        // Attach UI event listeners
+        attachEventListeners();
+
+        // Start zoom indicator updater
+        setInterval(updateZoomIndicator, 500);
+      }
+
+      function attachEventListeners() {
+        // Back button
+        document.getElementById('back-btn')?.addEventListener('click', () => {
+          WS.disconnect();
+          window.location.href = '/static/index.html';
+        });
+
+        // Share button
+        document.getElementById('share-btn')?.addEventListener('click', () => {
+          const code = roomData?.room_code || '—';
+          document.getElementById('share-code-value').textContent = code;
+          document.getElementById('share-modal')?.classList.add('active');
+        });
+
+        document.getElementById('close-share-modal')?.addEventListener('click', () => {
+          document.getElementById('share-modal')?.classList.remove('active');
+        });
+
+        document.getElementById('share-modal')?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) {
+            e.currentTarget.classList.remove('active');
+          }
+        });
+
+        // Copy code button
+        document.getElementById('copy-code-btn')?.addEventListener('click', () => {
+          const code = document.getElementById('share-code-value')?.textContent;
+          if (code && code !== '—') {
+            navigator.clipboard.writeText(code).then(() => {
+              showToast('Room code copied!', 'success');
+            }).catch(() => {
+              showToast('Failed to copy', 'error');
+            });
+          }
+        });
+
+        // Export dropdown
+        document.getElementById('export-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.getElementById('export-menu')?.classList.toggle('open');
+        });
+
+        // Close export menu on outside click
+        document.addEventListener('click', () => {
+          document.getElementById('export-menu')?.classList.remove('open');
+        });
+
+        // Export PNG
+        document.getElementById('export-png-btn')?.addEventListener('click', async () => {
+          document.getElementById('export-menu')?.classList.remove('open');
+          try {
+            const blob = await API.exportPNG(roomId);
+            if (blob instanceof Blob) {
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `whiteboard_${roomId}.png`;
+              a.click();
+              URL.revokeObjectURL(url);
+              showToast('PNG exported!', 'success');
+            }
+          } catch (err) {
+            showToast('Export failed: ' + err.message, 'error');
+          }
+        });
+
+        // Export JSON
+        document.getElementById('export-json-btn')?.addEventListener('click', async () => {
+          document.getElementById('export-menu')?.classList.remove('open');
+          try {
+            const data = await API.exportJSON(roomId);
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `whiteboard_${roomId}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON exported!', 'success');
+          } catch (err) {
+            showToast('Export failed: ' + err.message, 'error');
+          }
+        });
+
+        // Theme toggle
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+          const html = document.documentElement;
+          const isDark = html.getAttribute('data-theme') !== 'light';
+          html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+          document.getElementById('theme-toggle').textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Sidebar toggle
+        document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+          const sidebar = document.getElementById('sidebar');
+          sidebar?.classList.toggle('collapsed');
+          const btn = document.getElementById('sidebar-toggle');
+          if (btn) btn.textContent = sidebar?.classList.contains('collapsed') ? '▶' : '◀';
+        });
+      }
+
+      function addSelfToUserList(user) {
+        const list = document.getElementById('users-list');
+        if (!list) return;
+        const li = document.createElement('li');
+        li.className = 'user-item';
+        li.id = `user-${user.id || user._id}`;
+        li.innerHTML = `
+          <span class="user-dot" style="background-color: ${user.avatar_color || '#7c3aed'}"></span>
+          <span class="user-name">${user.username || 'You'} (you)</span>
+        `;
+        list.appendChild(li);
+      }
+
+      function updateZoomIndicator() {
+        const indicator = document.getElementById('zoom-indicator');
+        if (indicator && typeof Canvas !== 'undefined') {
+          const t = Canvas.getTransform();
+          indicator.textContent = `${Math.round(t.scale * 100)}%`;
+        }
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function showToast(message, type = 'info') {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          container.className = 'toast-container';
+          document.body.appendChild(container);
+        }
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => { if (toast.parentElement) toast.remove(); }, 3000);
+      }
+
+      // ── Cleanup on page unload ──────────────────────────
+      window.addEventListener('beforeunload', () => {
+        WS.disconnect();
+        Canvas.destroy();
+      });
+
+      // ── Start ───────────────────────────────────────────
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
